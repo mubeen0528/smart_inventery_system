@@ -1,0 +1,20 @@
+﻿[
+  {
+    "sku": "SKU-001",
+    "name": "Notebook",
+    "price": 2.5,
+    "qty": 20
+  },
+  {
+    "sku": "SKU-002",
+    "name": "Pen",
+    "price": 1.0,
+    "qty": 52
+  },
+  {
+    "sku": "SKU-003",
+    "name": "Pencil",
+    "price": 0.5,
+    "qty": 35
+  }
+]
