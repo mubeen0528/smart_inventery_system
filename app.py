@@ -249,7 +249,10 @@ def main():
     filtered_products = filter_products(products, search_text, low_stock_only)
 
     st.caption(f"Showing {len(filtered_products)} of {len(products)} products.")
-    product_table(filtered_products)
+    if filtered_products:
+        product_table(filtered_products)
+    else:
+        st.warning("No matching product found.")
 
     st.divider()
 
