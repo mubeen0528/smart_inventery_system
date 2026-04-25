@@ -9,8 +9,10 @@ A small beginner-friendly Streamlit inventory dashboard.
   - Total products
   - Total stock quantity
   - Low stock products count
+- Shows total inventory value at the top
 - Searches products by SKU or product name
 - Shows a `Low Stock` label when quantity is `5` or less
+- Displays money values clearly with currency formatting
 - Adds products, stock, and sales
 - Edits and deletes products
 - Checks one product by SKU or name

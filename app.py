@@ -8,6 +8,10 @@ FILE_NAME = "products.json"
 LOW_STOCK_LIMIT = 5
 
 
+def format_currency(amount):
+    return f"${amount:,.2f}"
+
+
 def normalize_product(product):
     # Keep the product format consistent.
     sku = str(product.get("sku", product.get("id", ""))).strip()
@@ -84,6 +88,14 @@ def get_summary(products):
     total_stock = sum(product["qty"] for product in products)
     low_stock_items = sum(1 for product in products if product["qty"] <= LOW_STOCK_LIMIT)
     return total_products, total_stock, low_stock_items
+
+
+def get_inventory_value(product):
+    return product["price"] * product["qty"]
+
+
+def get_total_inventory_value(products):
+    return sum(get_inventory_value(product) for product in products)
 
 
 def get_stock_status(qty):
@@ -200,8 +212,9 @@ def product_table(products):
         {
             "SKU": product["sku"],
             "Name": product["name"],
-            "Price": product["price"],
+            "Price": format_currency(product["price"]),
             "Qty": product["qty"],
+            "Stock Value": format_currency(get_inventory_value(product)),
             "Stock Status": get_stock_status(product["qty"]),
         }
         for product in products
@@ -242,12 +255,14 @@ def main():
 
     products = load_products()
     total_products, total_stock, low_stock_items = get_summary(products)
+    total_inventory_value = get_total_inventory_value(products)
 
     st.subheader("Summary")
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     col1.metric("Total Products", total_products)
     col2.metric("Total Stock Quantity", total_stock)
     col3.metric("Low Stock Products", low_stock_items)
+    col4.metric("Total Inventory Value", format_currency(total_inventory_value))
 
     st.divider()
 
@@ -407,8 +422,9 @@ def main():
                 st.success("Product found.")
                 st.write(f"**SKU:** {product['sku']}")
                 st.write(f"**Name:** {product['name']}")
-                st.write(f"**Price:** {product['price']}")
+                st.write(f"**Price:** {format_currency(product['price'])}")
                 st.write(f"**Qty:** {product['qty']}")
+                st.write(f"**Stock Value:** {format_currency(get_inventory_value(product))}")
                 stock_status = get_stock_status(product["qty"])
                 if stock_status == "Low Stock":
                     st.warning(stock_status)
