@@ -1,11 +1,11 @@
-﻿import json
+import json
 import os
 
 import streamlit as st
 
 
 FILE_NAME = "products.json"
-LOW_STOCK_LIMIT = 10
+LOW_STOCK_LIMIT = 5
 
 
 def normalize_product(product):
@@ -84,6 +84,12 @@ def get_summary(products):
     total_stock = sum(product["qty"] for product in products)
     low_stock_items = sum(1 for product in products if product["qty"] <= LOW_STOCK_LIMIT)
     return total_products, total_stock, low_stock_items
+
+
+def get_stock_status(qty):
+    if qty <= LOW_STOCK_LIMIT:
+        return "Low Stock"
+    return "In Stock"
 
 
 def filter_products(products, search_text, low_stock_only):
@@ -196,6 +202,7 @@ def product_table(products):
             "Name": product["name"],
             "Price": product["price"],
             "Qty": product["qty"],
+            "Stock Status": get_stock_status(product["qty"]),
         }
         for product in products
     ]
@@ -236,15 +243,20 @@ def main():
     products = load_products()
     total_products, total_stock, low_stock_items = get_summary(products)
 
+    st.subheader("Summary")
     col1, col2, col3 = st.columns(3)
     col1.metric("Total Products", total_products)
     col2.metric("Total Stock Quantity", total_stock)
-    col3.metric("Low Stock Items", low_stock_items)
+    col3.metric("Low Stock Products", low_stock_items)
 
     st.divider()
 
     st.subheader("Search and Filter")
-    search_text = st.text_input("Search by SKU or name", key="search_filter_text")
+    search_text = st.text_input(
+        "Search by SKU or product name",
+        key="search_filter_text",
+        placeholder="Type a SKU or product name...",
+    )
     low_stock_only = st.checkbox("Show only low stock items", key="low_stock_only")
     filtered_products = filter_products(products, search_text, low_stock_only)
 
@@ -397,6 +409,11 @@ def main():
                 st.write(f"**Name:** {product['name']}")
                 st.write(f"**Price:** {product['price']}")
                 st.write(f"**Qty:** {product['qty']}")
+                stock_status = get_stock_status(product["qty"])
+                if stock_status == "Low Stock":
+                    st.warning(stock_status)
+                else:
+                    st.info(stock_status)
             else:
                 st.warning("Product not found.")
 
